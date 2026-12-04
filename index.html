@@ -162,6 +162,15 @@
   });
 
   const goBtn = document.getElementById("go");
+  // Los campos no están en un <form>, así que Enter no hacía nada: había que
+  // ir a buscar el botón con el ratón o el dedo. goBtn.click() en un botón
+  // disabled no dispara su listener en un navegador real, así que esto
+  // respeta solo que la comprobación del Worker esté en marcha.
+  function enviarConEnter(e) {
+    if (e.key === "Enter") goBtn.click();
+  }
+  document.getElementById("ep").addEventListener("keydown", enviarConEnter);
+  document.getElementById("eppass").addEventListener("keydown", enviarConEnter);
   // Si la comprobación de abajo no consigue hablar con el Worker (sin red o
   // no responde en 10s), un segundo clic con el mismo valor guarda igual.
   let saltarComprobacion = false;
