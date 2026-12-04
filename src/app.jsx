@@ -2346,7 +2346,10 @@ const css = `
 .deepEx span{display:block;}
 .deepEx em{display:block; font-style:normal; font-size:13px; color:var(--muted); font-family:var(--sans);}
 
-.sel,.selInline{font-size:15px; padding:8px 11px; border-radius:7px; border:1px solid var(--line);
+/* font-size:16px (no 15px): por debajo de 16px, Safari en iOS hace zoom
+   automático de toda la página al enfocar un <select>, lo que descoloca el
+   ejercicio en el móvil justo al elegir una respuesta. */
+.sel,.selInline{font-size:16px; padding:8px 11px; border-radius:7px; border:1px solid var(--line);
   background:var(--card); color:var(--ink); max-width:100%;}
 .selInline{padding:1px 5px; border-radius:4px; margin:0 2px;}
 

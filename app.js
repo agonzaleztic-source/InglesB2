@@ -1,5 +1,5 @@
 // GENERADO con `npm run build` desde src/app.jsx: no editar a mano.
-// sha256 de src/app.jsx: 04bbe54f772f86042b92ed4175fe79e2be01727f6b487e2d38a14802f9b98db4
+// sha256 de src/app.jsx: bde02f0ce45d3d2084c9bb0f68012f07b53071fa318a974b60c90c309742c8c7
 const { useState, useEffect, useRef, useCallback } = React;
 const MODEL = "claude-sonnet-5";
 const STORE = "aptis-general-b2";
@@ -1731,7 +1731,10 @@ const css = `
 .deepEx span{display:block;}
 .deepEx em{display:block; font-style:normal; font-size:13px; color:var(--muted); font-family:var(--sans);}
 
-.sel,.selInline{font-size:15px; padding:8px 11px; border-radius:7px; border:1px solid var(--line);
+/* font-size:16px (no 15px): por debajo de 16px, Safari en iOS hace zoom
+   automático de toda la página al enfocar un <select>, lo que descoloca el
+   ejercicio en el móvil justo al elegir una respuesta. */
+.sel,.selInline{font-size:16px; padding:8px 11px; border-radius:7px; border:1px solid var(--line);
   background:var(--card); color:var(--ink); max-width:100%;}
 .selInline{padding:1px 5px; border-radius:4px; margin:0 2px;}
 
