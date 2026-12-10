@@ -103,7 +103,9 @@ test("un evento de handleLemonEvent sin documentar en el paso 3 hace fallar nomb
 
 test("un evento documentado que el código ya no trata hace fallar nombrándolo", () => {
   const dir = copiaAlterada({
-    "DESPLIEGUE.md": (c) => c.replace("`subscription_resumed`, ", "`subscription_resumed`, `subscription_no_existe`, "),
+    // La lista de eventos se reparte en varias líneas del markdown: no se
+    // puede dar por hecho qué espacio en blanco sigue a cada backtick.
+    "DESPLIEGUE.md": (c) => c.replace(/`subscription_resumed`,\s*/, "`subscription_resumed`, `subscription_no_existe`, "),
   });
   const r = ejecutarSobre(dir);
   assert.equal(r.status, 1);

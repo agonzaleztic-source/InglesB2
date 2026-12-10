@@ -1,0 +1,7 @@
+# GitHub Pages (Jekyll): no publicar los archivos de contexto de los agentes
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - TASKS.md
+  - HANDOFF.md
+  - PROMPTS.md
