@@ -41,7 +41,10 @@
   #setup h1{font-size:26px;letter-spacing:-.02em;margin:0 0 10px;}
   #setup p{font-size:14.5px;line-height:1.65;color:#63756D;margin:0 0 20px;}
   #setup label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px;}
-  #setup input{width:100%;padding:11px 13px;font-size:15px;border:1px solid rgba(21,48,42,.2);
+  /* font-size:16px (no 15px): por debajo de 16px, Safari en iOS hace zoom
+     automático de toda la página al enfocar el campo, lo que descoloca la
+     pantalla de conexión en el móvil. */
+  #setup input{width:100%;padding:11px 13px;font-size:16px;border:1px solid rgba(21,48,42,.2);
     border-radius:8px;background:#FBFCFA;color:#15302A;box-sizing:border-box;}
   #setup button{margin-top:22px;padding:12px 22px;font-size:14.5px;font-weight:600;
     background:#15302A;color:#E7ECE4;border:none;border-radius:8px;cursor:pointer;}
