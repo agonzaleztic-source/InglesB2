@@ -48,3 +48,25 @@ test("index.html tiene un único <noscript> que explica que hace falta JavaScrip
   const m = unica(/<noscript>([^<]*)<\/noscript>/g, "noscript");
   assert.match(m[1].toLowerCase(), /javascript/, "el noscript debe mencionar JavaScript");
 });
+
+test("index.html tiene una única etiqueta canonical, con URL absoluta a la raíz publicada", () => {
+  const m = unica(/<link\s+rel="canonical"\s+href="([^"]*)">/g, "link rel=canonical");
+  assert.equal(m[1], "https://agonzaleztic-source.github.io/InglesB2/");
+});
+
+test("robots.txt permite rastrear todo y apunta al sitemap de la misma canonical", () => {
+  const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
+  assert.match(robots, /^User-agent:\s*\*\s*$/m, "debe permitir cualquier rastreador");
+  assert.match(robots, /^Allow:\s*\/\s*$/m, "debe permitir rastrear todo");
+  const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)">/)[1];
+  assert.match(robots, new RegExp(`^Sitemap:\\s*${canonical.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}sitemap\\.xml\\s*$`, "m"));
+});
+
+test("sitemap.xml incluye la raíz canonical y solo URLs del propio origen", () => {
+  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+  const canonical = html.match(/<link\s+rel="canonical"\s+href="([^"]*)">/)[1];
+  const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(locs.includes(canonical), "debe incluir la URL canonical");
+  const origen = new URL(canonical).origin;
+  for (const loc of locs) assert.equal(new URL(loc).origin, origen, `${loc} no es del mismo origen`);
+});
