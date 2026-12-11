@@ -92,6 +92,17 @@ function cargarArranque({ localStorageImpl, startSpy = () => {} }) {
     window: {},
     start: startSpy,
     console,
+    // Pulsar #go con una clave ahora también comprueba la conexión (GET
+    // /v1/models) antes de guardar; estos tests no prueban esa comprobación
+    // (ver tests/comprobacion-conexion-clave.test.js), así que se simula una
+    // respuesta siempre válida para no desviarse de lo que sí prueban: el
+    // comportamiento de localStorage al guardar.
+    fetch: async () => ({ status: 200, json: async () => ({ data: [] }) }),
+    AbortController: class { constructor() { this.signal = {}; } abort() {} },
+    setTimeout,
+    clearTimeout,
+    mensajeDeComprobacion: require("../logica.js").mensajeDeComprobacion,
+    mensajeDeComprobacionClave: require("../logica.js").mensajeDeComprobacionClave,
   };
   vm.runInNewContext(scriptSinStart, sandbox);
   return { elementos, recargas: () => recargas };
