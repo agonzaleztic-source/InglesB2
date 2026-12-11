@@ -11,7 +11,7 @@
  * para vaciar la caché vieja.
  */
 
-const VERSION = "2026-12-10-1";
+const VERSION = "2026-12-11-2";
 const CACHE = `aptis-b2-${VERSION}`;
 const SHELL = [
   "./",

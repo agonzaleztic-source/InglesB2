@@ -826,7 +826,7 @@ function TaskRunner({ def, ctx, onDone, onErrors, onSeen }) {
           {parts.map((p, i) => (
             <span key={i}>{p}
               {i < n && (
-                <select className="selInline" disabled={shown} value={ans[i] ?? ""}
+                <select className="selInline" aria-label={`Hueco ${i + 1}`} disabled={shown} value={ans[i] ?? ""}
                   onChange={(e) => setAns({ ...ans, [i]: Number(e.target.value) })}>
                   <option value="">____</option>
                   {(withBank ? data.bank : data.gaps[i].opts).map((o, j) => <option key={j} value={j}>{o}</option>)}
@@ -863,7 +863,7 @@ function TaskRunner({ def, ctx, onDone, onErrors, onSeen }) {
             <span className="matchLabel">{it.label}</span>
             {it.script && <Player script={it.script} label={it.label} />}
             {it.text && <p className={data.script ? "matchStatement" : "passage"}>{it.text}</p>}
-            <select className="sel" disabled={shown} value={ans[i] ?? ""}
+            <select className="sel" aria-label={`Respuesta para ${it.label}`} disabled={shown} value={ans[i] ?? ""}
               onChange={(e) => setAns({ ...ans, [i]: Number(e.target.value) })}>
               <option value="">— elige —</option>
               {data.options.map((o, j) => <option key={j} value={j}>{o}</option>)}

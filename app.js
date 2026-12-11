@@ -1,5 +1,5 @@
 // GENERADO con `npm run build` desde src/app.jsx: no editar a mano.
-// sha256 de src/app.jsx: bde02f0ce45d3d2084c9bb0f68012f07b53071fa318a974b60c90c309742c8c7
+// sha256 de src/app.jsx: cd185c6630ef8262d7fef9a060cebadbf04b6fcce9ec3e5ca95d8d66002c21e5
 const { useState, useEffect, useRef, useCallback } = React;
 const MODEL = "claude-sonnet-5";
 const STORE = "aptis-general-b2";
@@ -815,6 +815,7 @@ function TaskRunner({ def, ctx, onDone, onErrors, onSeen }) {
       "select",
       {
         className: "selInline",
+        "aria-label": `Hueco ${i + 1}`,
         disabled: shown,
         value: ans[i] ?? "",
         onChange: (e) => setAns({ ...ans, [i]: Number(e.target.value) })
@@ -830,6 +831,7 @@ function TaskRunner({ def, ctx, onDone, onErrors, onSeen }) {
       "select",
       {
         className: "sel",
+        "aria-label": `Respuesta para ${it.label}`,
         disabled: shown,
         value: ans[i] ?? "",
         onChange: (e) => setAns({ ...ans, [i]: Number(e.target.value) })
