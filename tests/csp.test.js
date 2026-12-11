@@ -72,11 +72,14 @@ function origenPermitido(url) {
   return false;
 }
 
-// Las URLs de navegación (<a href>) y los textos de ejemplo (placeholder)
-// no son recursos que el navegador cargue bajo la CSP: se descartan antes
-// de buscar URLs absolutas "reales" (scripts, hojas de estilo, fetch...).
+// Las URLs de navegación (<a href>), los textos de ejemplo (placeholder) y
+// <link rel="canonical"> (metadato que los buscadores leen, no un recurso
+// que el navegador cargue bajo la CSP) no son recursos que la CSP controle:
+// se descartan antes de buscar URLs absolutas "reales" (scripts, hojas de
+// estilo, fetch...).
 const htmlSinNavegacion = html
   .replace(/<a\b[^>]*>[\s\S]*?<\/a>/g, "")
+  .replace(/<link\s+rel="canonical"[^>]*>/g, "")
   .replace(/placeholder="[^"]*"/g, "");
 
 const urlsAbsolutas = [
