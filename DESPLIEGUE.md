@@ -177,8 +177,11 @@ vuelve a suscribir recibe un código nuevo y conserva su cupo.
 
 6. Haz una compra en *Test mode* con la tarjeta de prueba de Lemon Squeezy y
    comprueba que llega el email con el código. Los usuarios creados en modo
-   prueba quedan con el plan `prueba`; bórralos o dalos de baja con
-   `/admin/users/update` antes de pasar a real.
+   prueba quedan con el plan `prueba`; no hace falta borrarlos antes de pasar
+   a real: si ese mismo email hace luego una compra real, la cuenta pasa sola
+   a plan `pro` con el cupo por defecto (no el de la prueba) y recibe el email
+   de bienvenida de cliente nuevo. Una compra de prueba posterior a una real
+   no rebaja el plan de pago.
 
 Antes de pasar a real, ejecuta `node scripts/prelanzamiento.mjs`: sin red ni
 claves, comprueba que `wrangler.toml`, `worker.js`, este fichero e
