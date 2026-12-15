@@ -143,9 +143,39 @@ function avisoSinConexion(mode, online) {
   return "Estás sin conexión. Puedes seguir practicando, pero la corrección con IA no funcionará hasta que vuelvas a tener internet.";
 }
 
+// Fisher-Yates sobre índices para distinguir incluso opciones con el mismo texto.
+function barajaOpciones(parte, data, rand = Math.random) {
+  function mezcla(opciones, respuestas) {
+    if (!Array.isArray(opciones) || !Array.isArray(respuestas)
+        || !respuestas.every(i => Number.isInteger(i) && i >= 0 && i < opciones.length)) return null;
+    const orden = opciones.map((_, i) => i);
+    for (let i = orden.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [orden[i], orden[j]] = [orden[j], orden[i]];
+    }
+    return { opciones: orden.map(i => opciones[i]), respuestas: respuestas.map(i => orden.indexOf(i)) };
+  }
+
+  if (!data || typeof data !== "object") return data;
+  if (["core", "l1", "l4", "r3", "leccion"].includes(parte)) {
+    const campo = parte === "r3" ? "gaps" : parte === "leccion" ? "check" : "questions";
+    if (!Array.isArray(data[campo])) return data;
+    return { ...data, [campo]: data[campo].map(q => {
+      const m = mezcla(q?.opts, [q?.correct]);
+      return m ? { ...q, opts: m.opciones, correct: m.respuestas[0] } : q;
+    }) };
+  }
+  if (["r1", "r4", "l2"].includes(parte)) {
+    const campo = parte === "r1" ? "bank" : "options";
+    const m = mezcla(data[campo], data.answers);
+    if (m) return { ...data, [campo]: m.opciones, answers: m.respuestas };
+  }
+  return data;
+}
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    key, back, fp, level, pctOf, noVistos, streakOf, normalizaProgreso, simulacroValido, reintentable, mensajeDeComprobacion,
+    barajaOpciones, key, back, fp, level, pctOf, noVistos, streakOf, normalizaProgreso, simulacroValido, reintentable, mensajeDeComprobacion,
     mensajeDeComprobacionClave, cupoDeCabeceras, debeAvisarNuevaVersion, avisoSinConexion,
   };
 }
