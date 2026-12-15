@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://agonzaleztic-source.github.io/InglesB2/sitemap.xml
