@@ -750,7 +750,7 @@ function TaskRunner({ def, ctx, onDone, onErrors, onSeen }) {
     setErr(false); setData(null); setAns({}); setShown(false);
     try {
       const d = sinClave() ? delBanco(def, ctx.seen || []) : await generate(def.build(ctx));
-      setData(d);
+      setData(barajaOpciones(def.id, d));
       if (def.format === "order") setOrder(shuffle(d.lines.map((_, i) => i).slice(1)));
       const marks = [
         ...(d.questions || []).map((q) => fp(q.q)),
@@ -1753,14 +1753,15 @@ function Lesson({ item, seen, onLearn, onBack }) {
       return;
     }
     try {
-      setData(await generate(
+      const leccion = await generate(
         `Eres profesor de inglés preparando a un hispanohablante para el Aptis General (nivel B2). Da una micro-lección sobre: "${item.t}".
 Explica en español, claro y sin jerga, centrado en lo que el Aptis pregunta de verdad de este punto. Incluye el error típico que comete un español y por qué lo comete.
 Ejemplos EN INGLÉS con traducción, en situaciones cotidianas.
 ${seen.length ? `No uses estos ejemplos ya vistos: ${seen.join(" | ")}` : ""}
 Después 3 preguntas de comprobación tipo Aptis, EN INGLÉS, 4 opciones.
 Devuelve SOLO: {"idea":"la regla en español, 3-4 frases","trap":"el error típico del hispanohablante, 2 frases","examples":[{"en":"","es":"","note":"matiz en español"},{"en":"","es":"","note":""},{"en":"","es":"","note":""}],"exam":"en qué parte del Aptis te lo van a preguntar y cómo, 2 frases","check":[{"q":"","opts":["","","",""],"correct":0,"why":"en español"}]}`
-      ));
+      );
+      setData(barajaOpciones("leccion", leccion));
     } catch (e) { setErr(e.message || true); }
   }, [item.id]);
 

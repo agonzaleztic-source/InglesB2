@@ -120,23 +120,27 @@
     return barajar(idx, rand);
   }
 
+  const mezclarOpciones = typeof module !== "undefined" && module.exports
+    ? require("./logica.js").barajaOpciones : barajaOpciones;
+
   function preparaParte(def, banco, rand) {
+    const preparar = data => ({ id: def.id, data: mezclarOpciones(def.id, data, rand) });
     const pool = Array.isArray(banco[def.id]) ? banco[def.id] : [];
     if (def.id === "core") {
       const qs = barajar(pool, rand).slice(0, def.preguntas || 50);
-      return qs.length ? [{ id: "core", data: { questions: qs } }] : [];
+      return qs.length ? [preparar({ questions: qs })] : [];
     }
     if (!pool.length) return [];
     const tandas = barajar(pool, rand);
     if (def.juntar) {
       const elegidas = tandas.slice(0, def.juntar);
-      return [{ id: def.id, data: {
+      return [preparar({
         intro: elegidas[0].intro,
         questions: elegidas.flatMap((t) => t.questions || []),
-      } }];
+      })];
     }
     return tandas.slice(0, def.repite || 1).map((data) => {
-      const p = { id: def.id, data };
+      const p = preparar(data);
       if (FORMATO[def.id] === "order") p.orden = ordenInicial((data.lines || []).length, rand);
       return p;
     });
