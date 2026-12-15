@@ -174,8 +174,9 @@
   }
   document.getElementById("ep").addEventListener("keydown", enviarConEnter);
   document.getElementById("eppass").addEventListener("keydown", enviarConEnter);
-  // Si la comprobación de abajo no consigue hablar con el Worker (sin red o
-  // no responde en 10s), un segundo clic con el mismo valor guarda igual.
+  // Si la comprobación de abajo no consigue hablar con el Worker o con
+  // Anthropic (sin red o no responde en 10s), un segundo clic con el mismo
+  // valor guarda igual.
   let saltarComprobacion = false;
   goBtn.addEventListener("click", async () => {
     const input = document.getElementById("ep");
@@ -197,27 +198,45 @@
       return;
     }
 
-    // Antes de guardar un Worker, se comprueba con /me (no gasta cupo) que el
-    // código de acceso y el origen son correctos, para avisar aquí y no tras
-    // entrar en la app.
-    if (cfg.mode === "worker" && !saltarComprobacion) {
+    // Antes de guardar, se comprueba que la conexión sirve: un Worker con
+    // /me (no gasta cupo) o una clave directa con GET /v1/models de Anthropic
+    // (tampoco gasta cupo, solo valida la clave), para avisar aquí y no tras
+    // entrar en la app con una clave caducada o mal copiada.
+    if ((cfg.mode === "worker" || cfg.mode === "key") && !saltarComprobacion) {
       goBtn.disabled = true;
       // Sin esto, quien usa un lector de pantalla no se entera de nada durante
       // los hasta 10s que puede tardar la comprobación: el botón pierde el
       // foco al desactivarse y no vuelve a sonar nada hasta el resultado.
-      errBox.textContent = "Comprobando la conexión…";
-      const base = cfg.endpoint.replace(/\/+$/, "");
+      errBox.textContent = cfg.mode === "worker" ? "Comprobando la conexión…" : "Comprobando la clave…";
       const ctrl = new AbortController();
       const aviso = setTimeout(() => ctrl.abort(), 10000);
       try {
-        const res = await fetch(base + "/me", {
-          method: "POST",
-          headers: { "x-app-pass": cfg.pass || "" },
-          signal: ctrl.signal,
-        });
+        let res;
+        if (cfg.mode === "worker") {
+          const base = cfg.endpoint.replace(/\/+$/, "");
+          res = await fetch(base + "/me", {
+            method: "POST",
+            headers: { "x-app-pass": cfg.pass || "" },
+            signal: ctrl.signal,
+          });
+        } else {
+          // Misma cabecera que usa callClaude() para que el navegador no
+          // bloquee por CORS la llamada directa a la API desde aquí.
+          res = await fetch("https://api.anthropic.com/v1/models", {
+            method: "GET",
+            headers: {
+              "x-api-key": cfg.key,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true",
+            },
+            signal: ctrl.signal,
+          });
+        }
         let cuerpo = null;
         try { cuerpo = await res.json(); } catch { /* no era JSON */ }
-        const msg = mensajeDeComprobacion(res.status, cuerpo);
+        const msg = cfg.mode === "worker"
+          ? mensajeDeComprobacion(res.status, cuerpo)
+          : mensajeDeComprobacionClave(res.status, cuerpo);
         if (msg) {
           errBox.textContent = msg;
           goBtn.disabled = false;
@@ -229,7 +248,9 @@
           return;
         }
       } catch {
-        errBox.textContent = "No se pudo comprobar la conexión (sin red o el Worker no responde). Pulsa «Guardar y empezar» otra vez para guardar sin comprobar.";
+        errBox.textContent = cfg.mode === "worker"
+          ? "No se pudo comprobar la conexión (sin red o el Worker no responde). Pulsa «Guardar y empezar» otra vez para guardar sin comprobar."
+          : "No se pudo comprobar la clave (sin red o Anthropic no responde). Pulsa «Guardar y empezar» otra vez para guardar sin comprobar.";
         saltarComprobacion = true;
         goBtn.disabled = false;
         errBox.focus();
