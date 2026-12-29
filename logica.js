@@ -86,6 +86,23 @@ function mensajeDeComprobacion(status, cuerpo) {
 }
 
 /*
+ * Lo mismo que mensajeDeComprobacion() pero para la otra forma de conectar:
+ * una clave directa de la API de Anthropic. index.html hace un GET a
+ * https://api.anthropic.com/v1/models (no gasta cupo, solo comprueba que la
+ * clave es válida) antes de guardarla, igual que hace /me con un Worker. El
+ * formato de error de Anthropic no es {error: "texto"} como en el Worker,
+ * sino {error: {type, message}}.
+ */
+function mensajeDeComprobacionClave(status, cuerpo) {
+  if (status === 200) return null;
+  if (status === 401 || status === 403) return "La clave no es válida o ha sido revocada.";
+  if (cuerpo && cuerpo.error && typeof cuerpo.error.message === "string" && cuerpo.error.message) {
+    return cuerpo.error.message;
+  }
+  return `No se pudo comprobar la clave (error ${status}).`;
+}
+
+/*
  * El Worker expone el cupo mensual en las cabeceras x-quota-limit y
  * x-quota-used de cada respuesta a un suscriptor con código. callClaude()
  * en index.html las lee con esta función y le pasa get=header=>valor
@@ -159,6 +176,6 @@ function barajaOpciones(parte, data, rand = Math.random) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     barajaOpciones, key, back, fp, level, pctOf, noVistos, streakOf, normalizaProgreso, simulacroValido, reintentable, mensajeDeComprobacion,
-    cupoDeCabeceras, debeAvisarNuevaVersion, avisoSinConexion,
+    mensajeDeComprobacionClave, cupoDeCabeceras, debeAvisarNuevaVersion, avisoSinConexion,
   };
 }
