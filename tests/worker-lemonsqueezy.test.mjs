@@ -409,6 +409,50 @@ test("test_mode: el pedido de prueba da de alta igual, con plan «prueba», y no
   assert.equal((await userOf(env)).disabled, true);
 });
 
+test("una compra real tras una de prueba deja la cuenta como cliente de pago", async () => {
+  const env = makeEnv();
+  try {
+    const calls1 = stubResend();
+    assert.equal((await send(env, orderEvent({ test_mode: true }, { test_mode: true }))).status, 200);
+    restoreFetch();
+    assert.equal((await userOf(env)).plan, "prueba");
+
+    // El dueño le había puesto un cupo distinto durante la prueba.
+    const hash = await env.RATE_LIMIT.get("email:cliente@example.com");
+    const rec = await env.RATE_LIMIT.get(`user:${hash}`, "json");
+    await env.RATE_LIMIT.put(`user:${hash}`, JSON.stringify({ ...rec, quota: 10 }));
+
+    const calls2 = stubResend();
+    assert.equal((await send(env, orderEvent({ test_mode: false }, { test_mode: false }))).status, 200);
+    const texto = JSON.parse(calls2[0].init.body).text;
+    assert.match(texto, /Gracias por suscribirte/, "es su primera compra real: bienvenida de cliente nuevo");
+    assert.match(texto, /300 correcciones con IA al mes/, "el cupo por defecto, no el heredado de la prueba");
+
+    const final = await userOf(env);
+    assert.equal(final.plan, "pro");
+    assert.equal(final.quota, 300);
+    assert.equal(calls1.length, 1);
+  } finally { restoreFetch(); }
+});
+
+test("una compra de prueba después de una real no rebaja el plan", async () => {
+  const env = makeEnv();
+  try {
+    const calls1 = stubResend();
+    assert.equal((await send(env, orderEvent({ test_mode: false }, { test_mode: false }))).status, 200);
+    restoreFetch();
+    assert.equal((await userOf(env)).plan, "pro");
+
+    const calls2 = stubResend();
+    assert.equal((await send(env, orderEvent({ test_mode: true }, { test_mode: true }))).status, 200);
+    const texto = JSON.parse(calls2[0].init.body).text;
+    assert.match(texto, /Tu suscripción está activa de nuevo/);
+
+    assert.equal((await userOf(env)).plan, "pro", "una compra de prueba no debe rebajar una cuenta real");
+    assert.equal(calls1.length, 1);
+  } finally { restoreFetch(); }
+});
+
 test("LEMONSQUEEZY_PRODUCT_IDS: un pedido de un producto distinto no crea usuario ni llama a Resend", async () => {
   const env = makeEnv({ LEMONSQUEEZY_PRODUCT_IDS: "111" });
   const calls = stubResend();

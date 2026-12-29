@@ -465,19 +465,37 @@ async function provision(env, email, workerUrl, plan, orderId) {
   const indexKey = `email:${email}`;
   const oldHash = await env.RATE_LIMIT.get(indexKey);
   const prev = oldHash ? (await env.RATE_LIMIT.get(`user:${oldHash}`, "json")) || {} : {};
+
+  // Una compra real (plan no viene) sobre una cuenta de prueba la convierte en
+  // clienta de pago: plan "pro" y el cupo por defecto, no los heredados del
+  // registro de prueba. Una compra de prueba sobre una cuenta real no debe
+  // rebajarla: conserva su plan real.
+  const upgradingFromTrial = !plan && prev.plan === "prueba";
+  const effectivePlan = upgradingFromTrial ? "pro"
+    : (plan === "prueba" && prev.plan && prev.plan !== "prueba") ? undefined
+    : plan;
+
   // Mismo cálculo que hace putUser() para el campo quota: así el email dice el
-  // cupo que de verdad va a quedar en el registro (el que ya tenía, si vuelve).
-  const quota = prev.quota ?? quotaOf({}, env);
+  // cupo que de verdad va a quedar en el registro (el que ya tenía, si vuelve,
+  // salvo que esté pasando de prueba a cliente real, que lleva el por defecto).
+  const quota = upgradingFromTrial ? quotaOf({}, env) : (prev.quota ?? quotaOf({}, env));
+  // Al pasar de prueba a cliente real es su primera compra real: el email
+  // debe darle la bienvenida de cliente nuevo, no la de "vuelve a estar activo".
+  const returning = !!oldHash && !upgradingFromTrial;
 
   const token = newToken();
   const hash = await sha256(token);
   if (oldHash) await env.RATE_LIMIT.delete(`user:${oldHash}`);
-  await putUser(env, hash, email, { ...(plan ? { plan } : {}), ...(orderId ? { pedido: orderId } : {}) }, { ...prev, disabled: false, expires: undefined });
+  await putUser(env, hash, email, {
+    ...(effectivePlan ? { plan: effectivePlan } : {}),
+    ...(orderId ? { pedido: orderId } : {}),
+    ...(upgradingFromTrial ? { monthly_quota: quota } : {}),
+  }, { ...prev, disabled: false, expires: undefined });
   await env.RATE_LIMIT.put(indexKey, hash);
   if (orderId) await env.RATE_LIMIT.put(`ls:pedido:${orderId}`, email);
 
   try {
-    await sendCodeEmail(env, email, token, workerUrl, !!oldHash, quota);
+    await sendCodeEmail(env, email, token, workerUrl, returning, quota);
   } catch (e) {
     await env.RATE_LIMIT.delete(`user:${hash}`);
     if (oldHash) {
